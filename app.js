@@ -2,9 +2,9 @@
 
 const LANGS = {
   zh: { label: '中文', mm: 'zh-TW', speech: 'zh-TW' },
-  ru: { label: 'Русский', mm: 'ru', speech: 'ru-RU' },
-  en: { label: 'English', mm: 'en', speech: 'en-US' },
-  uz: { label: 'Oʻzbek', mm: 'uz', speech: 'uz-UZ' },
+  ru: { label: '俄文', mm: 'ru', speech: 'ru-RU' },
+  en: { label: '英文', mm: 'en', speech: 'en-US' },
+  uz: { label: '烏茲別克文', mm: 'uz', speech: 'uz-UZ' },
 };
 const MAX_BYTES = 500; // MyMemory 每次查詢上限
 
