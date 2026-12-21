@@ -53,6 +53,7 @@
     <div id="tgtLangs" class="langs" role="group" aria-label="譯文語言"></div>
     <div id="output" class="output" aria-live="polite"></div>
     <div id="status" class="status" role="status"></div>
+    <button id="voiceGet" type="button" hidden></button>
     <div class="actions">
       <button id="speakTgt" class="primary" type="button">🔊 朗讀譯文</button>
       <button id="slow" type="button" aria-pressed="false">🐢 慢速</button>
@@ -86,7 +87,7 @@
   <details class="card">
     <summary>沒有網路時可以用什麼？</summary>
     <ul>
-      <li><b>可以：</b>內建旅行句、已存的常用句（譯文已齊全的）、翻過的句子、手機內建聲音的朗讀。</li>
+      <li><b>可以：</b>下載過的烏茲別克語音、內建旅行句、已存的常用句（譯文已齊全的）、翻過的句子、手機內建聲音的朗讀。</li>
       <li><b>不行：</b>翻譯新句子、Azure 語音。</li>
       <li>出發前請在有網路時打開一次 App，再開飛航模式試一次，包含朗讀。</li>
     </ul>
@@ -143,8 +144,15 @@
 
 <dialog id="settings">
   <form method="dialog">
-    <h2>烏茲別克語語音（選填）</h2>
-    <p>iPhone 沒有內建烏茲別克語聲音。未填金鑰時，會用土耳其語聲音近似朗讀。填入 Azure 語音服務金鑰後，改用真正的烏茲別克語聲音。</p>
+    <h2>烏茲別克語語音</h2>
+    <p>iPhone 沒有內建烏茲別克語聲音。下載語音後可離線朗讀；未下載時用土耳其語聲音近似朗讀。</p>
+    <p id="voiceState" class="status" role="status"></p>
+    <div class="actions">
+      <button id="voiceDownload" class="primary" type="button">下載語音</button>
+      <button id="voiceRemove" type="button" hidden>刪除語音</button>
+    </div>
+    <h2>Azure 語音（選填）</h2>
+    <p>填入 Azure 語音服務金鑰後，有網路時改用 Azure 的聲音。一般不需要填。</p>
     <label>金鑰 <input id="azKey" type="password" autocomplete="off"></label>
     <label>區域 <input id="azRegion" type="text" placeholder="例如 eastasia" autocomplete="off" autocapitalize="off"></label>
     <p class="small">金鑰只存在這支手機的瀏覽器裡。</p>
@@ -159,5 +167,6 @@
 <script src="travel.js"></script>
 <script src="app.js"></script>
 <script src="phrases.js"></script>
+<script src="voice.js"></script>
 </body>
 </html>

@@ -251,14 +251,35 @@ function speak(text, lang) {
 
   const key = store.get('azKey', '');
   const region = store.get('azRegion', '');
-  if (key && region) {
+  if (key && region && navigator.onLine) {
     speakWithAzure(text, key, region).catch(() => setStatus('Azure 語音失敗，請檢查金鑰、區域和網路。'));
+    return;
+  }
+  if (voiceReady) {
+    speakWithVoice(text).catch(() => {
+      speakApprox(text);
+      setStatus('烏茲別克語音無法啟動，改用近似發音。');
+    });
     return;
   }
   loadVoices();
   if (findVoice('uz-UZ')) return speakWithDevice(text, 'uz-UZ');
+  speakApprox(text);
+  offerVoice();
+}
+
+function speakApprox(text) {
   setStatus('近似發音（用土耳其語聲音）');
   speakWithDevice(uzToTurkish(text), 'tr-TR');
+}
+
+// 尚未下載真正的烏茲別克語音時，顯示下載按鈕（不自動下載，避免用掉行動流量）
+function offerVoice() {
+  const button = $('voiceGet');
+  const view = $('phraseView').hidden ? 'status' : 'phraseStatus';
+  $(view).after(button);
+  button.textContent = `下載真正的烏茲別克語音（約 ${VOICE_MB} MB）`;
+  button.hidden = false;
 }
 
 const setStatus = (s) => { $($('phraseView').hidden ? 'status' : 'phraseStatus').textContent = s; };
