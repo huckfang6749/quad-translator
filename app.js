@@ -186,16 +186,29 @@ function uzToTurkish(text) {
 
 function speakWithDevice(text, tag) {
   if (!synth) return setStatus('這個瀏覽器不支援朗讀。');
+  loadVoices();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = tag;
   const voice = findVoice(tag);
   if (voice) u.voice = voice;
   u.rate = slow ? 0.6 : 0.95;
+  u.volume = 1;
+  let started = false;
+  u.onstart = () => { started = true; setStatus(''); };
   u.onerror = (e) => {
     if (e.error !== 'interrupted' && e.error !== 'canceled') setStatus('朗讀失敗，請再按一次。');
   };
   synth.cancel();
-  synth.speak(u);
+  // 部分手機瀏覽器（特別是已加到桌面的版本）cancel 後立刻 speak 會被吞掉
+  setTimeout(() => {
+    synth.resume();
+    synth.speak(u);
+    setTimeout(() => {
+      if (!started) setStatus(voice
+        ? '沒有聲音？請確認手機未開靜音（iPhone 側邊靜音鍵）、媒體音量已調高。'
+        : '這支手機沒有安裝此語言的語音，請到手機設定新增文字轉語音語言。');
+    }, 2500);
+  }, 80);
 }
 
 const player = new Audio();

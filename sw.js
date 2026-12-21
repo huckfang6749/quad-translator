@@ -1,6 +1,6 @@
 const VOICE_CACHE = 'voice-v1'; // 使用者下載的語音，更新時保留
 // 每次發布新版都要改版本號，檔案才會整批換新
-const CACHE = 'translator-v6';
+const CACHE = 'translator-v7';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'basics.js', 'travel.js', 'voice.js', 'phrases.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
