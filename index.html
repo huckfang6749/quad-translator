@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>四語翻譯</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="四語翻譯">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>四語翻譯</h1>
+  <button id="settingsBtn" class="plain" type="button">設定</button>
+</header>
+
+<main>
+  <p id="installHint" class="hint" hidden>
+    放到主畫面：用 Safari 開啟 → 點「分享」按鈕 → 「加入主畫面」。
+    <button id="hideHint" class="plain" type="button">知道了</button>
+  </p>
+
+  <section class="card">
+    <div class="label">我輸入的語言</div>
+    <div id="srcLangs" class="langs" role="group" aria-label="原文語言"></div>
+    <textarea id="input" rows="4" placeholder="在這裡輸入或貼上句子"></textarea>
+    <div class="actions">
+      <button id="speakSrc" type="button">🔊 朗讀原文</button>
+      <button id="clear" type="button">清除</button>
+    </div>
+  </section>
+
+  <div class="middle">
+    <button id="swap" type="button" aria-label="對調語言">⇅ 對調</button>
+    <button id="go" class="primary" type="button">翻譯</button>
+  </div>
+
+  <section class="card">
+    <div class="label">翻成（點一下立即切換）</div>
+    <div id="tgtLangs" class="langs" role="group" aria-label="譯文語言"></div>
+    <div id="output" class="output" aria-live="polite"></div>
+    <div id="status" class="status" role="status"></div>
+    <div class="actions">
+      <button id="speakTgt" class="primary" type="button">🔊 朗讀譯文</button>
+      <button id="slow" type="button" aria-pressed="false">🐢 慢速</button>
+      <button id="copy" type="button">複製</button>
+      <button id="big" type="button">放大給對方看</button>
+    </div>
+  </section>
+
+  <p class="foot">翻譯由 MyMemory 提供，輸入的文字會傳送到該服務，請勿輸入密碼或個資。</p>
+</main>
+
+<div id="bigView" class="bigview" hidden>
+  <div id="bigText"></div>
+  <button id="bigClose" type="button">關閉</button>
+</div>
+
+<dialog id="settings">
+  <form method="dialog">
+    <h2>烏茲別克語語音（選填）</h2>
+    <p>iPhone 沒有內建烏茲別克語聲音。未填金鑰時，會用土耳其語聲音近似朗讀。填入 Azure 語音服務金鑰後，改用真正的烏茲別克語聲音。</p>
+    <label>金鑰 <input id="azKey" type="password" autocomplete="off"></label>
+    <label>區域 <input id="azRegion" type="text" placeholder="例如 eastasia" autocomplete="off" autocapitalize="off"></label>
+    <p class="small">金鑰只存在這支手機的瀏覽器裡。</p>
+    <div class="actions">
+      <button value="cancel" type="submit">取消</button>
+      <button value="save" class="primary" type="submit">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
