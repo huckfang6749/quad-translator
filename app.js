@@ -159,6 +159,9 @@ function show(text, status) {
 
 /* ---------- 朗讀 ---------- */
 
+// iOS 17+：讓朗讀視為媒體播放，不受靜音鍵影響（不支援的瀏覽器會忽略）
+try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+
 const synth = window.speechSynthesis;
 let voices = [];
 const loadVoices = () => { voices = synth ? synth.getVoices() : []; };
