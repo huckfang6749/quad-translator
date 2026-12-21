@@ -22,11 +22,16 @@
 </header>
 
 <main>
+  <nav class="tabs">
+    <button id="tabTranslate" type="button" aria-pressed="true">翻譯</button>
+    <button id="tabPhrases" type="button" aria-pressed="false">常用句</button>
+  </nav>
   <p id="installHint" class="hint" hidden>
     放到主畫面：用 Safari 開啟 → 點「分享」按鈕 → 「加入主畫面」。
     <button id="hideHint" class="plain" type="button">知道了</button>
   </p>
 
+  <div id="translateView">
   <section class="card">
     <div class="label">我輸入的語言</div>
     <div id="srcLangs" class="langs" role="group" aria-label="原文語言"></div>
@@ -52,8 +57,25 @@
       <button id="slow" type="button" aria-pressed="false">🐢 慢速</button>
       <button id="copy" type="button">複製</button>
       <button id="big" type="button">放大給對方看</button>
+      <button id="saveCurrent" type="button">☆ 存成常用句</button>
     </div>
   </section>
+
+  </div>
+
+  <div id="phraseView" hidden>
+    <div class="card">
+      <div class="label">顯示並朗讀的語言（點句子就朗讀）</div>
+      <div id="phraseLangs" class="langs" role="group" aria-label="常用句語言"></div>
+    </div>
+    <div id="tagChips" class="chips" role="group" aria-label="場景標籤"></div>
+    <div class="actions">
+      <button id="addPhrase" class="primary" type="button">＋ 新增句子</button>
+      <button id="manageTags" type="button">標籤與備份</button>
+    </div>
+    <div id="phraseStatus" class="status" role="status"></div>
+    <div id="phraseList"></div>
+  </div>
 
   <p class="foot">翻譯由 MyMemory 提供，輸入的文字會傳送到該服務，請勿輸入密碼或個資。</p>
 </main>
@@ -62,6 +84,42 @@
   <div id="bigText"></div>
   <button id="bigClose" type="button">關閉</button>
 </div>
+
+<dialog id="editor">
+  <form id="editorForm" method="dialog">
+    <h2 id="editorTitle">新增句子</h2>
+    <div id="newBox"><label>句子（任一種語言）<textarea id="newText" rows="3"></textarea></label></div>
+    <div id="editBox">
+      <label>中文<textarea id="edit-zh" rows="2" lang="zh-TW"></textarea></label>
+      <label>Русский<textarea id="edit-ru" rows="2" lang="ru"></textarea></label>
+      <label>English<textarea id="edit-en" rows="2" lang="en"></textarea></label>
+      <label>Oʻzbek<textarea id="edit-uz" rows="2" lang="uz"></textarea></label>
+      <p class="small">清空某一欄，儲存後會重新翻譯。</p>
+    </div>
+    <label>場景標籤<select id="phraseTag"></select></label>
+    <label>或建立新標籤<input id="newTag" type="text" maxlength="12"></label>
+    <div class="actions">
+      <button id="deletePhrase" type="button">刪除</button>
+      <button id="editorCancel" type="button">取消</button>
+      <button class="primary" type="submit">儲存</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="tagDialog">
+  <h2>場景標籤</h2>
+  <div id="tagRows"></div>
+  <div class="row"><input id="tagName" type="text" maxlength="12" placeholder="新標籤名稱"><button id="addTag" type="button">新增</button></div>
+  <h2>備份常用句</h2>
+  <p class="small">刪掉桌面圖示或清除網站資料，句子會一起消失。匯出後請貼到備忘錄保存；要還原時貼回來再按匯入。</p>
+  <textarea id="backupText" rows="3" aria-label="備份文字"></textarea>
+  <div class="actions">
+    <button id="exportBtn" type="button">匯出</button>
+    <button id="importBtn" type="button">匯入</button>
+    <button id="tagDone" class="primary" type="button">完成</button>
+  </div>
+  <div id="backupStatus" class="status" role="status"></div>
+</dialog>
 
 <dialog id="settings">
   <form method="dialog">
@@ -78,5 +136,6 @@
 </dialog>
 
 <script src="app.js"></script>
+<script src="phrases.js"></script>
 </body>
 </html>

@@ -212,7 +212,7 @@ function speak(text, lang) {
   speakWithDevice(uzToTurkish(text), 'tr-TR');
 }
 
-const setStatus = (s) => { $('status').textContent = s; };
+const setStatus = (s) => { $($('phraseView').hidden ? 'status' : 'phraseStatus').textContent = s; };
 
 /* ---------- 介面 ---------- */
 
