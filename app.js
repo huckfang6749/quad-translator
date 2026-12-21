@@ -366,4 +366,11 @@ const isStandalone = navigator.standalone === true || matchMedia('(display-mode:
 $('installHint').hidden = !isIOS || isStandalone || store.get('hintHidden', false);
 $('hideHint').onclick = () => { $('installHint').hidden = true; store.set('hintHidden', true); };
 
+const showNet = () => {
+  $('net').textContent = navigator.onLine ? '' : '● 離線';
+};
+addEventListener('online', showNet);
+addEventListener('offline', showNet);
+showNet();
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

@@ -1,6 +1,6 @@
 // 每次發布新版都要改版本號，檔案才會整批換新
-const CACHE = 'translator-v4';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'basics.js', 'phrases.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
+const CACHE = 'translator-v5';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'basics.js', 'travel.js', 'phrases.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

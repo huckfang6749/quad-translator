@@ -66,6 +66,12 @@ dialog label { display: block; margin: 8px 0; }
 .empty { color: var(--muted); text-align: center; }
 select { width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
 dialog textarea { margin-top: 4px; }
+.net { font-size: 14px; font-weight: 600; color: #b96a00; margin-left: auto; }
+#search { margin-top: 8px; }
+.filebtn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 10px; background: var(--btn); cursor: pointer; }
+dialog .filebtn { margin: 0; }
+summary { cursor: pointer; font-size: 15px; min-height: 28px; }
+details ul { font-size: 14px; padding-left: 1.2em; margin-bottom: 0; }
 .bigview {
   position: fixed; inset: 0; background: var(--card); display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);

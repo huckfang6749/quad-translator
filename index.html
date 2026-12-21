@@ -18,6 +18,7 @@
 <body>
 <header>
   <h1>四語翻譯</h1>
+  <span id="net" class="net" role="status"></span>
   <button id="settingsBtn" class="plain" type="button">設定</button>
 </header>
 
@@ -68,6 +69,11 @@
       <div class="label">顯示並朗讀的語言（點句子就朗讀）</div>
       <div id="phraseLangs" class="langs" role="group" aria-label="常用句語言"></div>
     </div>
+    <div class="tabs">
+      <button id="srcMine" type="button">我的句子</button>
+      <button id="srcBuiltin" type="button">內建旅行句</button>
+    </div>
+    <input id="search" type="search" placeholder="搜尋句子，例如：計程車、多少錢" aria-label="搜尋句子">
     <div id="tagChips" class="chips" role="group" aria-label="場景標籤"></div>
     <div class="actions">
       <button id="addPhrase" class="primary" type="button">＋ 新增句子</button>
@@ -76,6 +82,15 @@
     <div id="phraseStatus" class="status" role="status"></div>
     <div id="phraseList"></div>
   </div>
+
+  <details class="card">
+    <summary>沒有網路時可以用什麼？</summary>
+    <ul>
+      <li><b>可以：</b>內建旅行句、已存的常用句（譯文已齊全的）、翻過的句子、手機內建聲音的朗讀。</li>
+      <li><b>不行：</b>翻譯新句子、Azure 語音。</li>
+      <li>出發前請在有網路時打開一次 App，再開飛航模式試一次，包含朗讀。</li>
+    </ul>
+  </details>
 
   <p class="foot">翻譯由 Google 提供（備援：MyMemory），輸入的文字會傳送到這些服務，請勿輸入密碼或個資。</p>
 </main>
@@ -112,6 +127,11 @@
   <div class="row"><input id="tagName" type="text" maxlength="12" placeholder="新標籤名稱"><button id="addTag" type="button">新增</button></div>
   <h2>備份常用句</h2>
   <p class="small">刪掉桌面圖示或清除網站資料，句子會一起消失。匯出後請貼到備忘錄保存；要還原時貼回來再按匯入。</p>
+  <div class="actions">
+    <button id="fileExport" type="button">存成備份檔</button>
+    <label class="filebtn">從備份檔匯入<input id="fileImport" type="file" accept=".json,.txt,application/json,text/plain" hidden></label>
+  </div>
+  <p class="small">或用文字備份：按「匯出」複製文字；貼上後按「匯入」。</p>
   <textarea id="backupText" rows="3" aria-label="備份文字"></textarea>
   <div class="actions">
     <button id="exportBtn" type="button">匯出</button>
@@ -136,6 +156,7 @@
 </dialog>
 
 <script src="basics.js"></script>
+<script src="travel.js"></script>
 <script src="app.js"></script>
 <script src="phrases.js"></script>
 </body>

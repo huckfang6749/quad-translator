@@ -9,6 +9,7 @@ let tags = store.get('tags', DEFAULT_TAGS);
 let phrases = store.get('phrases', []);
 let filter = null; // null = 全部
 let editing = null; // 編輯中的句子；null = 新增
+let source = store.get('phraseSource', phrases.length ? 'mine' : 'builtin');
 
 function savePhrases() {
   try {
@@ -60,22 +61,32 @@ function addPhrase(from, text, tag, known = {}) {
 
 function renderPhrases() {
   for (const b of $('phraseLangs').children) b.setAttribute('aria-pressed', b.dataset.lang === tgt);
+  const mineView = source === 'mine';
+  $('srcMine').setAttribute('aria-pressed', mineView);
+  $('srcBuiltin').setAttribute('aria-pressed', !mineView);
 
-  if (filter !== null && filter !== NO_TAG && !tags.includes(filter)) filter = null;
-  const hasUntagged = phrases.some((p) => !tags.includes(p.tag));
-  const chips = [[null, '全部'], ...tags.map((t) => [t, t])];
-  if (hasUntagged) chips.push([NO_TAG, NO_TAG]);
-  $('tagChips').replaceChildren(...chips.map(([value, label]) => {
-    const b = el('button', { type: 'button', textContent: label, onclick: () => { filter = value; renderPhrases(); } });
+  const list = mineView ? phrases : builtinPhrases;
+  const names = mineView ? tags : [...new Set(builtinPhrases.map((p) => p.tag))];
+  const tagOf = (p) => (names.includes(p.tag) ? p.tag : NO_TAG);
+  const chips = [null, ...names];
+  if (list.some((p) => tagOf(p) === NO_TAG)) chips.push(NO_TAG);
+  if (!chips.includes(filter)) filter = null;
+  $('tagChips').replaceChildren(...chips.map((value) => {
+    const b = el('button', { type: 'button', textContent: value ?? '全部', onclick: () => { filter = value; renderPhrases(); } });
     b.setAttribute('aria-pressed', filter === value);
     return b;
   }));
 
-  const shown = phrases.filter((p) =>
-    filter === null || (filter === NO_TAG ? !tags.includes(p.tag) : p.tag === filter));
+  const query = basicKey($('search').value);
+  const shown = list.filter((p) =>
+    (filter === null || tagOf(p) === filter) &&
+    (!query || basicKey(Object.values(p.texts).join('') + tagOf(p)).includes(query)));
 
   if (!shown.length) {
-    $('phraseList').replaceChildren(el('p', { className: 'empty', textContent: '還沒有句子。按「＋ 新增句子」，或在翻譯頁按「☆ 存成常用句」。' }));
+    const empty = mineView && !list.length
+      ? '還沒有句子。按「＋ 新增句子」，或到「內建旅行句」按「收藏」。'
+      : '找不到符合的句子。';
+    $('phraseList').replaceChildren(el('p', { className: 'empty', textContent: empty }));
     return;
   }
 
@@ -88,16 +99,34 @@ function renderPhrases() {
     } },
       el('span', { className: 'mine', textContent: mine }),
       el('span', { className: 'theirs', textContent: theirs || '尚未翻譯（有網路時點一下補翻）' }));
+    const last = p.builtin
+      ? el('button', { type: 'button', textContent: '☆ 收藏', onclick: () => keep(p) })
+      : el('button', { type: 'button', textContent: '編輯', onclick: () => openEditor(p) });
     return el('div', { className: 'card phrase' }, say,
       el('div', { className: 'actions' },
-        el('span', { className: 'tag', textContent: tags.includes(p.tag) ? p.tag : NO_TAG }),
+        el('span', { className: 'tag', textContent: tagOf(p) }),
         el('button', { type: 'button', textContent: '放大', onclick: () => {
           if (!p.texts[tgt]) return;
           $('bigText').textContent = p.texts[tgt];
           $('bigView').hidden = false;
         } }),
-        el('button', { type: 'button', textContent: '編輯', onclick: () => openEditor(p) })));
+        last));
   }));
+}
+
+// 把內建句複製到「我的句子」，之後可改譯文、換標籤
+function keep(p) {
+  if (!tags.includes(p.tag)) tags.push(p.tag);
+  addPhrase('zh', p.texts.zh, p.tag, p.texts);
+  $('phraseStatus').textContent = '已收藏到「我的句子」。';
+}
+
+function setSource(value) {
+  source = value;
+  filter = null;
+  store.set('phraseSource', value);
+  $('phraseStatus').textContent = '';
+  renderPhrases();
 }
 
 /* ---------- 新增／編輯 ---------- */
@@ -110,7 +139,7 @@ function fillTagSelect(selected) {
 function openEditor(phrase) {
   editing = phrase;
   $('editorTitle').textContent = phrase ? '編輯句子' : '新增句子';
-  fillTagSelect(phrase ? phrase.tag : filter ?? tags[0]);
+  fillTagSelect(phrase ? phrase.tag : tags.includes(filter) ? filter : tags[0]);
   $('newTag').value = '';
   $('newText').value = '';
   $('newBox').hidden = !!phrase;
@@ -130,6 +159,7 @@ function pickedTag() {
 }
 
 $('editorForm').onsubmit = () => {
+  if (!editing) source = 'mine';
   if (!editing) {
     const text = $('newText').value.trim();
     if (!text) return;
@@ -231,11 +261,11 @@ $('exportBtn').onclick = async () => {
   }
 };
 
-$('importBtn').onclick = () => {
+function importBackup(text) {
   let data;
-  try { data = JSON.parse($('backupText').value); } catch { data = null; }
+  try { data = JSON.parse(text); } catch { data = null; }
   if (!Array.isArray(data?.phrases) || !Array.isArray(data?.tags)) {
-    $('backupStatus').textContent = '請先把備份文字貼到上方欄位。';
+    $('backupStatus').textContent = '內容不是完整的備份，請確認貼上或選取的是匯出的資料。';
     return;
   }
   const ids = new Set(phrases.map((p) => p.id));
@@ -245,7 +275,30 @@ $('importBtn').onclick = () => {
   tags = [...new Set([...tags, ...data.tags.filter((t) => typeof t === 'string')])];
   afterTagChange();
   $('backupStatus').textContent = `已匯入 ${added.length} 句。`;
+}
+
+$('importBtn').onclick = () => importBackup($('backupText').value);
+$('fileImport').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (file) importBackup(await file.text());
+  e.target.value = '';
 };
+$('fileExport').onclick = async () => {
+  const file = new File([JSON.stringify({ tags, phrases })], 'translator-backup.json', { type: 'application/json' });
+  // iPhone 用分享選單存到「檔案」；其他裝置直接下載
+  if (isIOS && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); } catch { /* 使用者取消 */ }
+    return;
+  }
+  const a = el('a', { href: URL.createObjectURL(file), download: file.name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  $('backupStatus').textContent = '已下載備份檔。';
+};
+
+$('srcMine').onclick = () => setSource('mine');
+$('srcBuiltin').onclick = () => setSource('builtin');
+$('search').oninput = () => renderPhrases();
 
 /* ---------- 分頁 ---------- */
 
