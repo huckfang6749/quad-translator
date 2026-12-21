@@ -1,8 +1,9 @@
-const CACHE = 'translator-v2';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'phrases.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
+// 每次發布新版都要改版本號，檔案才會整批換新
+const CACHE = 'translator-v4';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'basics.js', 'phrases.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -13,14 +14,13 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// 先用快取立即開啟（離線或網路慢也能開），背景再抓新版，下次開啟生效。
+// 只從同一版的快取讀取（離線或網路慢也能開），避免新舊檔案混用。
 // 翻譯與語音請求（跨網域）不經過這裡。
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  const update = fetch(e.request, { cache: 'no-cache' }).then(async (res) => {
-    if (res.ok) await (await caches.open(CACHE)).put(e.request, res.clone());
-    return res;
-  });
-  e.waitUntil(update.catch(() => {}));
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || update));
+  e.respondWith(
+    caches.open(CACHE)
+      .then((c) => c.match(e.request, { ignoreSearch: true }))
+      .then((hit) => hit || fetch(e.request))
+  );
 });

@@ -21,7 +21,8 @@ const store = {
 let src = store.get('src', 'zh');
 let tgt = store.get('tgt', 'uz');
 let slow = store.get('slow', false);
-let cache = store.get('cache', {});
+localStorage.removeItem('cache');
+let cache = store.get('cache2', {});
 let requestId = 0;
 let timer = null;
 
@@ -53,7 +54,28 @@ function decodeEntities(s) {
   return decoder.value;
 }
 
-async function translateChunk(text, from, to) {
+// 主要用 Google（非正式開放的網址，可能被擋），失敗時改用 MyMemory
+let googleRetryAt = 0;
+let backupUsed = 0; // 備援翻譯的使用次數
+
+async function googleChunk(text, from, to) {
+  const url = 'https://translate.googleapis.com/translate_a/single?' +
+    new URLSearchParams({ client: 'gtx', sl: LANGS[from].mm, tl: LANGS[to].mm, dt: 't', q: text });
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 6000);
+  try {
+    const res = await fetch(url, { signal: abort.signal });
+    if (!res.ok) throw new Error('google');
+    const data = await res.json();
+    const result = data[0].map((part) => part[0]).join('');
+    if (!result) throw new Error('google');
+    return result;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function myMemoryChunk(text, from, to) {
   const url = 'https://api.mymemory.translated.net/get?' +
     new URLSearchParams({ q: text, langpair: `${LANGS[from].mm}|${LANGS[to].mm}` });
   const res = await fetch(url);
@@ -61,10 +83,31 @@ async function translateChunk(text, from, to) {
   const data = await res.json();
   if (data.quotaFinished || Number(data.responseStatus) === 429) throw new Error('quota');
   if (Number(data.responseStatus) !== 200) throw new Error('service');
-  return decodeEntities(data.responseData.translatedText);
+  // 資料庫裡混有帶網頁標籤的錯誤資料，挑第一筆乾淨的
+  const candidates = [data.responseData.translatedText, ...(data.matches || []).map((m) => m.translation)];
+  const clean = candidates
+    .map((c) => decodeEntities(String(c ?? '')).trim())
+    .find((c) => c && !/<\/?[a-z][^>]*>/i.test(c));
+  if (!clean) throw new Error('service');
+  return clean;
+}
+
+async function translateChunk(text, from, to) {
+  if (Date.now() >= googleRetryAt) {
+    try {
+      return await googleChunk(text, from, to);
+    } catch {
+      if (navigator.onLine) googleRetryAt = Date.now() + 60000;
+    }
+  }
+  const result = await myMemoryChunk(text, from, to);
+  backupUsed++;
+  return result;
 }
 
 async function translateText(text, from, to) {
+  const basic = findBasic(text, from, to);
+  if (basic) return basic;
   const lines = [];
   for (const line of text.split('\n')) {
     if (!line.trim()) { lines.push(''); continue; }
@@ -87,11 +130,17 @@ async function translate() {
 
   show('', '翻譯中…');
   try {
+    const before = backupUsed;
     const result = await translateText(text, src, tgt);
+    // 備援譯文不存快取，下次仍先試 Google
+    if (backupUsed !== before) {
+      if (id === requestId) show(result, '這是備用翻譯，請留意是否正確。');
+      return;
+    }
     cache[key] = result;
     const keys = Object.keys(cache);
     if (keys.length > 200) delete cache[keys[0]];
-    store.set('cache', cache);
+    store.set('cache2', cache);
     if (id === requestId) show(result, '');
   } catch (e) {
     if (id !== requestId) return;
