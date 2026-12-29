@@ -38,6 +38,7 @@ const TRAVEL = [
   ['購物', '我只是看看', 'Я просто смотрю', "I'm just looking", 'Shunchaki qarayapman'],
   ['購物', '有小一點的嗎？', 'Есть поменьше?', 'Do you have a smaller one?', "Kichikrog'i bormi?"],
   ['購物', '請給我收據', 'Чек, пожалуйста', 'A receipt, please', 'Chek bering, iltimos'],
+  ['景點', '請問這個景點有包含在套票（通票）裡面嗎？', 'Скажите, пожалуйста, эта достопримечательность входит в комплексный билет (проездной)?', 'Excuse me, is this attraction included in the pass (combo ticket)?', "Kechirasiz, bu diqqatga sazovor joy kompleks chiptaga (umumiy chiptaga) kiradimi?"],
   ['緊急', '我需要幫助', 'Мне нужна помощь', 'I need help', 'Menga yordam kerak'],
   ['緊急', '請叫救護車', 'Вызовите скорую помощь', 'Please call an ambulance', 'Tez yordam chaqiring, iltimos'],
   ['緊急', '我迷路了', 'Я заблудился', "I'm lost", 'Adashib qoldim'],
