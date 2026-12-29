@@ -1,16 +1,18 @@
 const VOICE_CACHE = 'voice-v1'; // 使用者下載的語音，更新時保留
 // 每次發布新版都要改版本號，檔案才會整批換新
-const CACHE = 'translator-v9';
+const CACHE = 'translator-v10';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'basics.js', 'travel.js', 'voice.js', 'phrases.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
+// 同網址下還有其他 App，只清自己的舊快取（translator-、voice- 開頭）
+const isOld = (k) => (k.startsWith('translator-') && k !== CACHE) || (k.startsWith('voice-') && k !== VOICE_CACHE);
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== VOICE_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter(isOld).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
